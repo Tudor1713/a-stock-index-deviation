@@ -2407,7 +2407,7 @@ const App = {
   },
   route() {
     let id = (location.hash || "#/").replace(/^#\/?/, "").split("?")[0];
-    if (id !== "idxdev") { id = "idxdev"; history.replaceState(null, "", "#/idxdev"); }
+    if (id !== "idxdev") { id = "idxdev"; try { history.replaceState(null, "", "#/idxdev"); } catch (e) { quiet(e, "App.route fallback"); } }
     /* 拥挤度 10-10 并进了热度雷达页底部：老书签 / 老链接 #/crowding 落到那里 */
     /* 选股是个入口：落到上次停的那个子页（百日新高 / 缠论 / 9·23 基准下方） */
     const mod = id ? moduleById(id) : null;

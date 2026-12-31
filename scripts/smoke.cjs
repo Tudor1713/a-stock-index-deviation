@@ -127,6 +127,18 @@ const bars = Array.from({ length: 300 }, (_, i) => {
       console.log(`PASS offline: ${cases} combinations, source panel, mobile, refresh, partial failure, total failure, reload`);
     }
     assert(requests.every(allowed), 'Unexpected external data source');
+    // A local viewer may deny History writes. Even a retired bookmark must
+    // still open a usable default view from the bundled snapshot.
+    const restricted = await context.newPage();
+    restricted.on('pageerror', error => errors.push(error.message));
+    await restricted.route(/^https?:/, route => route.abort());
+    await restricted.addInitScript(() => {
+      history.replaceState = () => { throw new DOMException('blocked', 'SecurityError'); };
+    });
+    await restricted.goto(page.url().split('#')[0] + '#/retired');
+    await restricted.locator('.dev-card').first().waitFor({ timeout: 8000 });
+    await restricted.close();
+    console.log('PASS retired bookmark with restricted local history');
     assert.deepEqual(errors, []);
     console.log('PASS source allowlist and zero browser script errors');
   } finally {

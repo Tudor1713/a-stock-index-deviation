@@ -1,6 +1,6 @@
 {
   "name": "a-stock-index-deviation",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "单文件 A 股指数偏离度与历史期望值工具，仅依赖腾讯指数日 K",
   "private": true,
   "license": "MIT",
